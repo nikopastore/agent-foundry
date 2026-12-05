@@ -1,0 +1,9 @@
+#!/bin/sh
+# Git pre-commit hook: run secrets_guard on staged changes (if present) and the verify command.
+# Install by hand, from the repository root:
+#   ln -s "$PWD/hooks/git/pre-commit" "$(git rev-parse --git-path hooks)/pre-commit"
+root=$(git rev-parse --show-toplevel) || exit 2
+if [ -f "$root/scripts/secrets_guard.py" ]; then
+  python3 "$root/scripts/secrets_guard.py" scan --staged --repo "$root" || exit $?
+fi
+exec python3 "$root/scripts/verify.py"

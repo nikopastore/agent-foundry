@@ -1,0 +1,26 @@
+{
+  "mode": "report",
+  "protected": [
+    ".github/workflows/**",
+    ".github/CODEOWNERS",
+    ".claude/settings*.json",
+    ".claude/hooks/**",
+    "infra/**",
+    "scripts/release/**",
+    "tests/held-out/**",
+    "eval/**",
+    "**/verify.sh",
+    ".env*",
+    "**/.env*"
+  ],
+  "protectedAbsolute": [
+    "~/.claude/settings*.json",
+    "~/.claude/hooks/**"
+  ],
+  "tier3": [
+    "**/payments/**",
+    "**/billing/**",
+    "**/auth/**",
+    "**/migrations/**"
+  ]
+}
