@@ -70,6 +70,27 @@ class TranscriptMineTest(unittest.TestCase):
         self.assertEqual(data["total"], 1)
         self.assertIn("Makefiles", data["items"][0]["excerpt"])
 
+    def test_interventions_skips_memory_files_and_automated_prompts(self):
+        (self.root / "memory").mkdir()
+        (self.root / "memory" / "feedback-example.md").write_text(
+            "Never push without asking.\n\nActually, do not merge on red.\n", encoding="utf-8"
+        )
+        (self.root / "main.jsonl").write_text("\n".join([
+            json.dumps({"role": "user", "content": "Coordinator check-in: do not answer prompts"}),
+            json.dumps({"role": "user", "content": "New ticket for you: stop the old worker first"}),
+            json.dumps({"role": "user", "content": "Answer: no, keep the branch"}),
+            json.dumps({"role": "user", "content": "go Addendum 3: do not rebase"}),
+            json.dumps({"role": "user", "content": "A process crashed on this machine, do not restart it"}),
+            json.dumps({"role": "user", "content": "No, revert the lockfile change"}),
+        ]) + "\n", encoding="utf-8")
+
+        out = io.StringIO()
+        code = tm.main(["interventions", "--dir", str(self.root), "--json"], out)
+        self.assertEqual(code, 0, out.getvalue())
+        data = json.loads(out.getvalue())
+        self.assertEqual(data["total"], 1)
+        self.assertIn("lockfile", data["items"][0]["excerpt"])
+
     def test_recall_ranks_by_term_coverage_and_respects_days_cutoff(self):
         (self.root / "recent.jsonl").write_text("\n".join([
             json.dumps({"role": "user", "content": "Let us inspect webhook signature verification"}),

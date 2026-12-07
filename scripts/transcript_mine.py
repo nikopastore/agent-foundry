@@ -23,7 +23,7 @@ from claim import Blocked, Refused  # noqa: E402
 
 ALLOWED_EXTS = {".jsonl", ".md", ".txt"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "subagents", "tool-results",
-             ".system_generated", "scratch"}
+             ".system_generated", "scratch", "memory"}
 MAX_BYTES = 5_000_000
 MAX_EXCERPT = 400
 MAX_INTERVENTION_CHARS = 600
@@ -31,6 +31,7 @@ BOILERPLATE_PREFIXES = (
     "<", "You are", "Implement", "Review", "Read ", "Task ", "#", "System",
     "[", "Base directory", "This session", "---", "Plan mode", "Carry out",
     "HUB:", "From ", "The user sent",
+    "Coordinator", "New ticket for you", "Answer: ", "go Addendum ", "A process crashed on this",
 )
 
 CUE_PATTERNS = (
