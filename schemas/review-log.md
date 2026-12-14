@@ -21,6 +21,12 @@ contain the author's transcript, summary or rationale.
 that commit. The line carries `"decision":"<id of the owner's recorded decision>"` and repeats
 the findings that were accepted. The last line for that commit must be `changes` or `blocked`.
 
+Round cap: `review_log.py add` enforces at most 2 review rounds per branch (`round <= 2` and at
+most 2 consecutive `changes` verdicts on the same branch). Logging `approve` or `changes` past
+that cap is refused unless `--owner-approved <decision-id>` is passed (recorded as
+`"owner_approved"`). `foundry_gate.py merge` likewise refuses `round > 2` approvals unless
+`owner_approved` or `owner-accepted` is present.
+
 Only `scripts/review_log.py` writes this file, and it only appends:
 
 - `review_log.py add ...` appends one checked line.

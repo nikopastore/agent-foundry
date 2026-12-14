@@ -24,7 +24,9 @@ by hand with the commands shown.
    `no-tests`). Never write the log by hand. When the pull request opens, run `review_log.py set-pr`.
 6. **Findings go back to the author.** The reviewer never fixes. A finding the author disputes
    goes to the owner with both positions and the evidence; it is never dropped.
-7. **Round limit:** two. After that, re-plan.
+7. **Round limit:** two, enforced by `review_log.py` and `foundry_gate.py`. After two `changes`
+   rounds on a branch, stop and escalate to the owner to re-scope or split; continuing past
+   round 2 requires `--owner-approved <decision-id>`.
 8. **Approval is for that SHA only.** A new commit, a rebase or a moved base needs a new review.
 9. **Before any merge**, the merge script runs `scripts/foundry_gate.py merge` on the head.
    Exit 1 or 2 means do not merge. When the owner accepts open findings in place of an

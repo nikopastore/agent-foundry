@@ -781,5 +781,60 @@ class PolicyAndAcceptanceGate(WithGit):
         self.assertEqual(code, 2, text)
 
 
+class ReviewRoundCap(Base):
+    def test_review_log_refuses_round_above_cap_without_owner_approval(self):
+        code, text = self.log_cmd(add_args(outcome="changes", **{"--round": "3", "--major": "1"}))
+        self.assertEqual(code, 1, text)
+        self.assertIn("exceeds max review rounds", text)
+        code, text = self.log_cmd(add_args(outcome="approve", **{"--round": "3"}))
+        self.assertEqual(code, 1, text)
+        self.assertIn("exceeds max review rounds", text)
+        self.assertFalse(self.log.exists())
+
+    def test_review_log_refuses_third_review_after_two_changes_even_if_round_reset(self):
+        self.assertEqual(self.log_cmd(add_args(sha=A, outcome="changes", **{"--round": "1", "--major": "1"}))[0], 0)
+        self.assertEqual(self.log_cmd(["set-pr", "--repo", REPO, "--sha", A, "--pr", "12"])[0], 0)
+        self.assertEqual(self.log_cmd(add_args(sha=B, outcome="changes", **{"--round": "2", "--major": "1"}))[0], 0)
+        # Attempting to reset --round 1 to dodge the cap is still refused.
+        code, text = self.log_cmd(add_args(sha=B, outcome="approve", **{"--round": "1"}))
+        self.assertEqual(code, 1, text)
+        self.assertIn("consecutive changes reviews", text)
+        # Another branch in the same repo is unaffected.
+        self.assertEqual(self.log_cmd(add_args(sha=B, outcome="approve", **{"--branch": "feat/other", "--round": "1"}))[0], 0)
+        # Passing --owner-approved unlocks continuation and records owner_approved.
+        code, text = self.log_cmd(add_args(sha=B, outcome="approve", **{"--round": "3", "--owner-approved": "dec-42"}))
+        self.assertEqual(code, 0, text)
+        self.assertEqual(self.lines()[-1]["owner_approved"], "dec-42")
+        # Bad --owner-approved values are refused.
+        code, text = self.log_cmd(add_args(sha=B, outcome="approve", **{"--round": "3", "--owner-approved": "bad value"}))
+        self.assertEqual(code, 1, text)
+
+    def test_review_log_allows_blocked_above_cap_and_owner_accepted(self):
+        self.assertEqual(self.log_cmd(add_args(sha=A, outcome="changes", **{"--round": "1", "--major": "1"}))[0], 0)
+        self.assertEqual(self.log_cmd(add_args(sha=A, outcome="changes", **{"--round": "2", "--major": "1"}))[0], 0)
+        self.assertEqual(self.log_cmd(add_args(sha=A, outcome="blocked", **{"--round": "3", "--blocker": "1"}))[0], 0)
+        self.assertEqual(self.log_cmd(add_args(sha=A, outcome="owner-accepted", **{"--round": "3", "--decision": "dec-9"}))[0], 0)
+
+    def test_merge_gate_refuses_round_above_cap_without_owner_approval(self):
+        legacy = {
+            "at": "2026-12-07T10:00:00Z", "repo": REPO, "branch": "feat/x", "pr": 7, "sha": A,
+            "tier": "T2", "round": 3, "author_family": "one", "reviewer_family": "two",
+            "reviewer_saw": ["diff"], "lenses": [], "findings": {"blocker": 0, "major": 0, "minor": 0},
+            "scope": "as_asked", "outcome": "approve",
+        }
+        self.log.write_text(json.dumps(legacy) + "\n", encoding="utf-8")
+        code, text = self.gate(["merge", "--repo", REPO, "--sha", A])
+        self.assertEqual(code, 1, text)
+        self.assertIn("exceeds max review rounds", text)
+        # Explicit --owner-approved on merge unlocks it.
+        code, text = self.gate(["merge", "--repo", REPO, "--sha", A, "--owner-approved", "dec-77"])
+        self.assertEqual(code, 0, text)
+        # A review row already stamped with owner_approved passes merge without repeating the flag.
+        self.log.write_text("", encoding="utf-8")
+        self.assertEqual(self.log_cmd(add_args(sha=B, outcome="approve", **{"--round": "3", "--owner-approved": "dec-88"}))[0], 0)
+        code, text = self.gate(["merge", "--repo", REPO, "--sha", B])
+        self.assertEqual(code, 0, text)
+
+
 if __name__ == "__main__":
     unittest.main()

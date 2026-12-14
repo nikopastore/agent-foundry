@@ -34,6 +34,8 @@ from claim import Blocked, Refused  # noqa: E402
 
 OUTCOMES = ("approve", "changes", "blocked", "owner-accepted")
 PASSING = ("approve", "owner-accepted")
+CAPPED_OUTCOMES = ("approve", "changes")
+MAX_REVIEW_ROUNDS = 2
 MISTAKE_CODES = (
     "secret-leak",
     "no-tests",
@@ -145,6 +147,8 @@ def check_row(row):
         raise Refused("decision belongs only on an owner-accepted line")
     if row["outcome"] == "approve" and findings["blocker"]:
         raise Refused("an approve line cannot count a blocker")
+    if "owner_approved" in row:
+        _word(row, "owner_approved")
     if "mistakes" in row:
         mistakes = row["mistakes"]
         if not isinstance(mistakes, list) or any(m not in MISTAKE_CODES for m in mistakes):
@@ -212,20 +216,44 @@ def cmd_add(a, path, out):
            "scope": a.scope, "outcome": a.outcome}
     if a.decision is not None:
         row["decision"] = a.decision
+    if a.owner_approved is not None:
+        row["owner_approved"] = a.owner_approved
     if a.mistake:
         row["mistakes"] = a.mistake
     check_row(row)
+    capped = a.outcome in CAPPED_OUTCOMES and not a.owner_approved
+    if capped and a.round > MAX_REVIEW_ROUNDS:
+        raise Refused(
+            f"review round {a.round} exceeds max review rounds ({MAX_REVIEW_ROUNDS}); "
+            "stop and escalate to owner to re-scope/split, or pass --owner-approved <decision-id>"
+        )
     repo = claim.norm_repo(a.repo)
 
     def before(rows, bad):
-        if a.outcome != "owner-accepted":
+        if a.outcome == "owner-accepted":
+            if bad:
+                raise Blocked("the review log has lines that cannot be read: " + "; ".join(bad[:5]))
+            mine = [r for r in rows if r["_repo"] == repo and r["_sha"] == a.sha]
+            if not mine or max(mine, key=lambda r: r["_n"])["outcome"] not in ("changes", "blocked"):
+                raise Refused("owner-accepted needs the last review line for the same commit to be "
+                              "changes or blocked")
             return
-        if bad:
-            raise Blocked("the review log has lines that cannot be read: " + "; ".join(bad[:5]))
-        mine = [r for r in rows if r["_repo"] == repo and r["_sha"] == a.sha]
-        if not mine or max(mine, key=lambda r: r["_n"])["outcome"] not in ("changes", "blocked"):
-            raise Refused("owner-accepted needs the last review line for the same commit to be "
-                          "changes or blocked")
+        if not capped:
+            return
+        changes_since_reset = 0
+        for r in rows:
+            if r["_repo"] != repo or r.get("branch") != a.branch or r.get("amends"):
+                continue
+            if r["outcome"] in PASSING or r.get("owner_approved"):
+                changes_since_reset = 0
+            elif r["outcome"] == "changes":
+                changes_since_reset += 1
+        if changes_since_reset >= MAX_REVIEW_ROUNDS:
+            raise Refused(
+                f"branch {a.branch!r} already has {changes_since_reset} consecutive changes reviews "
+                f"(max {MAX_REVIEW_ROUNDS}); stop and escalate to owner to re-scope/split, "
+                "or pass --owner-approved <decision-id>"
+            )
 
     append(path, row, before)
     claim.note(f"review-log: added {a.outcome} {a.repo} {a.sha[:12]} round {a.round}", out)
@@ -301,6 +329,7 @@ def parser():
     add.add_argument("--scope", required=True)
     add.add_argument("--outcome", required=True)
     add.add_argument("--decision")
+    add.add_argument("--owner-approved")
     add.add_argument("--mistake", action="append")
     add.add_argument("--at")
     sp = sub.add_parser("set-pr")

@@ -285,6 +285,17 @@ def cmd_merge(a, out):
         print(f"foundry-gate: REFUSED merge {a.repo} {a.sha[:12]}: the latest review is {word}", file=out)
         out.flush()
         return 1
+    rnd = latest.get("round")
+    if (isinstance(rnd, int) and not isinstance(rnd, bool)
+            and rnd > review_log.MAX_REVIEW_ROUNDS
+            and latest["outcome"] != "owner-accepted"
+            and not a.owner_approved
+            and not latest.get("owner_approved")):
+        print(f"foundry-gate: REFUSED merge {a.repo} {a.sha[:12]}: round {rnd} exceeds max review "
+              f"rounds ({review_log.MAX_REVIEW_ROUNDS}); requires --owner-approved <decision-id> "
+              "or owner-accepted", file=out)
+        out.flush()
+        return 1
     if a.acceptance:
         try:
             acc = acceptance.load(a.acceptance)
