@@ -33,7 +33,8 @@ Rules version: see `VERSION`. Print it, with your role, in your first message.
     live payment activation, T3 or one-way-door merge, and editing another person's branch.
 13. **Log friction:** when a tool, type, doc or harness slows or misleads you, record it with
     `scripts/friction.py` instead of silently working around it.
-14. **Load only the skill for your step:** `/setup`, `/dispatch`, `/intake`, `/feature`, `/bugfix`, `/recall`,
+14. **Load only the skill for your step:** `/setup`, `/dispatch`, `/route`, `/intake`, `/feature`, `/bugfix`, `/recall`,
     `/grill-me`, `/arena`, `/hill-climb`, `/no-comments`, `/review-pr`, `/subtraction-lens`,
     `/data-change`, `/release`, `/incident`, `/external-pr-intake`, `/create-verification-skill`,
     `/garden`, `/sample-audit`, `/transcript-mine`, `/friction-sweep`, `/weekly-factory-review`, `/harness-audit`.
+    Where configured, coordinators run `/route` before worker assignment and retries.

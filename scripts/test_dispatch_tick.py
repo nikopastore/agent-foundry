@@ -90,8 +90,24 @@ class DispatchTickTest(unittest.TestCase):
         self.assertEqual([h["pr_number"] for h in heals], [3, 2])
         self.assertEqual(heals[0]["reasons"], ["dirty", "changes-requested"])
         self.assertEqual(heals[1]["reasons"], ["failing-ci"])
+        for item in heals:
+            self.assertNotIn("effort", item["routing"])
+        self.assertEqual(dt.route.hint("T1", repair=True)["status"], "reassess")
+        for tier, one_way in [("T3", False), ("T1", True), (None, False)]:
+            self.assertEqual(dt.route.hint(tier, one_way, repair=True)["status"], "manual")
         self.assertEqual(plan["actions"]["start_ticket"], [])
         self.assertTrue(any("DIRTY" in p for p in plan["paused_reasons"]))
+
+    def test_critical_heal_stays_manual(self):
+        for label in ("T3", "one-way"):
+            pr = dict(number=5, title="Routine", headRefName="fix/5", headRefOid="c" * 40,
+                      author={"login": "bot"}, mergeStateStatus="DIRTY", reviewDecision="",
+                      statusCheckRollup=[], labels=[{"name": label}])
+            out = io.StringIO()
+            with self._mock_gh(open_prs=[pr]):
+                self.assertEqual(dt.main(["--repo", REPO, "--json"], out), 0)
+            heal = json.loads(out.getvalue())["actions"]["heal_pr"]
+            self.assertEqual(heal[0]["routing"]["status"], "manual")
 
     def test_exclude_author_never_heals_and_routes_to_external_review(self):
         sha_reviewed = "c" * 40
@@ -151,6 +167,8 @@ class DispatchTickTest(unittest.TestCase):
         plan = json.loads(out.getvalue())
         starts = plan["actions"]["start_ticket"]
         self.assertEqual([s["issue_number"] for s in starts], [14, 16])
+        self.assertEqual(starts[0]["routing"]["status"], "provisional")
+        self.assertEqual(starts[0]["routing"]["effort"], "low")
         self.assertNotIn(fake_tok, json.dumps(plan))
         self.assertIn("[REDACTED:github-token]", starts[0]["title"])
         self.assertEqual([n["issue_number"] for n in plan["actions"]["needs_owner_spec"]], [12])

@@ -21,3 +21,7 @@ An ask with no ticket is the failure this prevents.
 
 A pull request from another person is intake too: record what it changes and its tier, and ask
 the owner how to handle it. Never edit their branch.
+
+Where configured, run /route before assignment. Store the plan privately outside Git.
+Recompute it on verified failures using the cumulative ticket counts. Never launch from
+a dispatch hint. Critical or irreversible work keeps its owner pause even on repairs.

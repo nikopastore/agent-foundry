@@ -22,3 +22,7 @@ instruction (`core/FACTORY-CORE.md` rule 10). Never auto-merge T3 or one-way PRs
    `needs_owner_spec` (`T3` or `one-way`) tickets.
 5. **Report escalations:** send one concise phone digest covering `escalate` and
    `needs_owner_spec` items, plus any `paused_reasons` or `blocked_sources`.
+
+Where configured, run /route before assignment. Store the plan privately outside Git.
+Recompute it on verified failures using the cumulative ticket counts. Never launch from
+a dispatch hint. Critical or irreversible work keeps its owner pause even on repairs.

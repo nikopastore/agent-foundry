@@ -22,6 +22,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import route
 import claim  # noqa: E402
 import foundry_status as fs  # noqa: E402
 import secrets_guard as sg  # noqa: E402
@@ -250,6 +251,7 @@ def plan_tick(a, now=None):
                         "repo": repo, "pr_number": pr_num, "branch": branch, "head_sha": head_sha,
                         "title": title, "url": url, "reasons": reasons,
                         "review_round": rev_round, "priority": prio,
+                        "routing": route.hint(tier, is_one_way or bool(T3_LABELS & labels_low), repair=True),
                     })
             elif (tier == "T3" or is_one_way) and (
                 (rev and rev.get("outcome") == "approve") or pr.get("reviewDecision") == "APPROVED"
@@ -367,7 +369,7 @@ def plan_tick(a, now=None):
             tier_hint = "T2" if ({"t2", "tier:t2"} & labels_low) else "T1"
             candidates.append((_issue_priority(labels_low), num, {
                 "repo": repo, "issue_number": num, "title": title, "url": url,
-                "labels": labels, "tier_hint": tier_hint,
+                "labels": labels, "tier_hint": tier_hint, "routing": route.hint(tier_hint),
             }))
 
         candidates.sort(key=lambda item: (item[0], item[1]))
