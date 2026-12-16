@@ -231,6 +231,27 @@ def note(text, out):
         pass
 
 
+def lease_end(folder, repo, ticket, moment, hours):
+    end = moment + hours_value(hours)
+    marker = folder.parent.parent / "outage.json"
+    if marker.is_symlink():
+        raise Blocked("invalid outage marker")
+    if marker.exists():
+        try:
+            policy = json.loads(marker.read_text(encoding="utf-8"))
+            if not isinstance(policy["scope"], list):
+                raise ValueError
+            deadline = parse_stamp(policy["expires"])
+        except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
+            raise Blocked("invalid outage marker") from exc
+        if f"{repo}#{ticket}" not in policy["scope"]:
+            raise Refused("ticket outside outage scope")
+        end = min(end, deadline)
+        if end <= moment:
+            raise Refused("outage authorization expired")
+    return end
+
+
 def cmd_take(a, folder, out):
     paths = sorted({norm_path(p) for p in a.path})
     moment = now()
@@ -248,7 +269,7 @@ def cmd_take(a, folder, out):
         data = {
             "repo": a.repo, "ticket": a.ticket, "paths": paths, "holder": a.holder,
             "branch": a.branch or "", "taken_at": stamp(moment),
-            "expires_at": stamp(moment + hours_value(a.hours)),
+            "expires_at": stamp(lease_end(folder, a.repo, a.ticket, moment, a.hours)),
         }
         write_claim(target, data)
     if took_over:
@@ -277,7 +298,7 @@ def cmd_renew(a, folder, out):
             if found:
                 raise Refused("claim expired and the paths are now held:\n"
                               + "\n".join("  " + describe(c) for c, _ in found))
-        existing["expires_at"] = stamp(moment + hours_value(a.hours))
+        existing["expires_at"] = stamp(lease_end(folder, a.repo, a.ticket, moment, a.hours))
         write_claim(existing["_file"], existing)
     note(f"claim: renewed {a.repo} {a.ticket} until {existing['expires_at']}", out)
 
