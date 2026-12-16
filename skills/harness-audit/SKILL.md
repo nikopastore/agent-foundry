@@ -42,7 +42,7 @@ Do them by hand. Steps marked [owner] wait for the owner.
    scratch copies of the kit and the overlay, with `FOUNDRY_OVERLAY` set to the overlay copy.
    Never commit or copy back. Never retest a rule in the machinery that grades agents (core
    rule 5). Mark delete only when the result without the rule is the same or better. A golden
-   task that cannot run is BLOCKED, and the rule stays.
+   task that cannot run is BLOCKED, and the rule stays. Use scripts/calibrate.py for paired trials (schemas/evidence.md).
 5. **Size budgets.** List each file with its line count and cap. A skill has a cap of 60
    lines and an agent 40. A file over its cap is a finding. A file at its cap takes a new rule
    only when one rule leaves.

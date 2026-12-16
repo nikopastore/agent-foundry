@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """install-skills: idempotently symlink agent-foundry skills across AI tools.
 
-  install_skills.py [--target claude|codex|cursor|antigravity|all]
+  install_skills.py [--target claude|codex|cursor|antigravity|hermes|opencode|all]
                     [--dest DIR] [--dry-run] [--uninstall]
 
 Never overwrites a user-owned real directory or file (prints SKIPPED).
@@ -20,6 +20,8 @@ TARGETS = {
     "claude": pathlib.Path.home() / ".claude" / "skills",
     "codex": pathlib.Path.home() / ".codex" / "skills",
     "cursor": pathlib.Path.home() / ".cursor" / "skills",
+    "hermes": pathlib.Path(os.environ.get("HERMES_HOME") or pathlib.Path.home() / ".hermes").expanduser().resolve() / "skills",
+    "opencode": pathlib.Path.home() / ".config" / "opencode" / "skills",
     "antigravity": pathlib.Path.home() / ".gemini" / "config" / "skills",
 }
 
@@ -94,7 +96,7 @@ def sync_target(name, dest_dir, skills, repo_root, dry_run=False, uninstall=Fals
 
 def parser():
     p = argparse.ArgumentParser(description="Symlink agent-foundry skills into tool directories.")
-    p.add_argument("--target", default="all", choices=("claude", "codex", "cursor", "antigravity", "all"))
+    p.add_argument("--target", default="all", choices=(*TARGETS, "all"))
     p.add_argument("--dest", help="Override target directory (useful for tests or custom roots)")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--uninstall", action="store_true")

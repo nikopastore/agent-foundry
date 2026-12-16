@@ -75,6 +75,18 @@ def land(a, out):
     if code != 0:
         return code
 
+    if a.journey_plan or a.journey_receipt or a.tier in ("T2", "T3"):
+        status = "NOT CHECKED"
+        if a.journey_plan and a.journey_receipt:
+            try:
+                import journey
+                plan = json.loads(pathlib.Path(a.journey_plan).read_bytes())
+                if not a.ticket or plan["ticket"] != a.ticket:
+                    raise ValueError("wrong ticket")
+                status = "PASS" if journey.check(plan, a.journey_receipt, head) else "FAIL"
+            except (ImportError, OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+                status = "BLOCKED"
+        print(f"journey (report only): {status} (unsigned, verify provenance)", file=out)
     if a.dry_run:
         print(f"land-pr: DRY-RUN gate passed for PR #{a.pr} ({head[:12]}); would check CI and merge",
               file=out)
@@ -110,6 +122,8 @@ def parser():
     p.add_argument("--tier", required=True, choices=fg.TIERS)
     p.add_argument("--reversibility", default="two-way", choices=("two-way", "one-way"))
     p.add_argument("--acceptance")
+    p.add_argument("--journey-plan")
+    p.add_argument("--journey-receipt")
     p.add_argument("--owner-approved")
     p.add_argument("--ticket")
     p.add_argument("--holder")

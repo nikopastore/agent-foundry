@@ -33,3 +33,6 @@ by hand with the commands shown.
    approval, log that with `review_log.py add --outcome owner-accepted --decision <id>`.
 10. **Before any push**, the push script runs `scripts/foundry_gate.py push`: the changed
     files must be inside the branch's claim.
+
+For journeys, compare the receipt with the planned scenario, observed result and reviewed SHA
+using scripts/journey.py check (schemas/evidence.md). Report stale or missing evidence.

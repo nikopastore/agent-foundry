@@ -18,3 +18,4 @@ The worker receives this file and nothing else.
 - **Stop and report when:** scope grows · a gate fails that you cannot fix · a prompt appears
 - **Report:** changed files · commands and results · VERIFIED · NOT CHECKED
 - **Reviewer:** <who> · lenses: <which>
+- **Journey evidence (user flows):** <independent plan, expected observations and receipt path per schemas/evidence.md>

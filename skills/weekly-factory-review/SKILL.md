@@ -22,3 +22,7 @@ Read-only review plus T1 intake tickets. Run once a week with `FOUNDRY_OVERLAY` 
    (`type > lint/check > folder convention > deterministic CLI/codemod > skill prose`).
 8. **Report:** 6-line summary: scoreboard delta, top mistake, friction/garden clusters, sample
    audit verdict, golden status, and the one recommended fix.
+
+Compare `python3 scripts/calibrate.py report` with the manifest inventory. Distinguish
+calibrated controls from actual candidate trials. Review garden recurrence counts after each
+fix. Zero opportunities or zero model trials means no evidence.

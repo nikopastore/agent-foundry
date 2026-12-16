@@ -18,3 +18,8 @@ fixes replace whack-a-mole PRs.
 2. **Escalate:** verify hits still exist on `origin/main`, pick the highest constraint layer
    (`type > lint > convention > codemod > test > prose`), and file one T1 `/intake` ticket per cluster.
 3. **Report:** items buffered, systemic clusters found, and tickets opened (with ids).
+
+Track recurring mistakes with `--correction ID --event seen --source PATH`. Label suspected
+copying as a hypothesis. After a fix, log `--event fixed --replacement PATH` with the same ID.
+On each later relevant change, record one seen or clean event. Read the resulting recurrence
+counts in `list --json` before proposing a new rule. See schemas/garden.md.

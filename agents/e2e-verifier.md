@@ -33,3 +33,6 @@ Report:
 3. Each journey and fuzz step: observed, failed or BLOCKED (no saved evidence = NOT CHECKED).
 4. Each saved file, with its path and what it shows.
 5. What you could not exercise (native dialogs, real devices, live providers).
+
+For planned journeys run scripts/journey.py run per schemas/evidence.md. Return the fresh
+receipt with artifact pointers. Keep the plan independent from the builder.

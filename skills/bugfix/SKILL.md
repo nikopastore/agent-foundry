@@ -28,3 +28,7 @@ Steps marked [script] run kit/repo commands. Coordinator holds the claim (`skill
 - "Too small to test" -> Every fix starts from a failing reproduction test.
 - "Works locally so e2e is unneeded" -> T2/T3 user flows require `e2e-verifier` evidence.
 - "Mocked because DB was down" -> A check that could not run is `BLOCKED`, never a pass.
+
+Use the feature journey receipt for user flows (schemas/evidence.md). For repeated mistakes,
+use garden.py with a stable --correction ID. Record the source example as a hypothesis unless
+observed. Log the replacement on fix and check the next relevant changes for recurrence.

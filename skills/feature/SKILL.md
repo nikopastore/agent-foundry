@@ -39,3 +39,7 @@ The coordinator holds the ticket's claim. Read `claim.md` before step 2.
 - "Too small to test" -> Every behavior change needs a test that fails without it.
 - "Works locally so e2e is unneeded" -> T2/T3 user flows require `e2e-verifier` evidence.
 - "Mocked because DB was down" -> A check that could not run is `BLOCKED`, never a pass.
+
+For user flows, predeclare the journey plan in the packet. Have the independent verifier run
+`scripts/journey.py run` on the clean reviewed commit. Pass `--journey-plan` and
+`--journey-receipt` to land_pr.py. See schemas/evidence.md. Report only, keep all reviews.
